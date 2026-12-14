@@ -270,13 +270,13 @@ export default function LaunchPage() {
             onClick={() => {
               window.location.href = "/ev-odevi";
             }}
-            title="Daha önce kullandıysan buradan devam et"
+            title="Bu cihazda daha önce giriş yaptıysan oturumuna devam et"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              <path d="M3 12a9 9 0 1 0 3-6.7" />
+              <polyline points="3 4 3 10 9 10" />
             </svg>
-            Kod ile Bağlan
+            Kaldığın yerden devam et
           </button>
         </div>
 
