@@ -783,7 +783,11 @@ a {
   font-size: clamp(3.2rem, 10vw, 6.5rem);
   font-weight: 700;
   letter-spacing: -0.04em;
-  line-height: 0.95;
+  line-height: 1.08;
+  /* The gradient is clipped to the glyphs (background-clip: text); the paint
+     box is the padding box, so without bottom room the descender of "y" falls
+     below the gradient and renders transparent (clipped). Give it that room. */
+  padding-bottom: 0.12em;
   margin: 0;
   background: linear-gradient(
     135deg,
