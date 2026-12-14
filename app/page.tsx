@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type FlowState = "landing" | "nickname" | "code";
@@ -11,7 +11,26 @@ export default function LaunchPage() {
   const [recoveryCode, setRecoveryCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Whether THIS device already has a live ev-odevi session, so the landing can
+  // show the matching primary CTA (resume vs. sign-up). null = still unknown →
+  // default to the sign-up layout (safe for the common first visit).
+  const [hasSession, setHasSession] = useState<boolean | null>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/ev-odevi/api/session-state", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { active: false }))
+      .then((d) => {
+        if (alive) setHasSession(!!d?.active);
+      })
+      .catch(() => {
+        if (alive) setHasSession(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   async function handleStart() {
     if (nickname.trim().length < 2) {
@@ -253,31 +272,64 @@ export default function LaunchPage() {
         </div>
 
         <div className="launch-buttons">
-          <button
-            className="launch-start-btn launch-btn-hero"
-            onClick={() => {
-              window.location.href = "/ev-odevi/baslat";
-            }}
-            title="Hemen öğrenmeye başla"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polygon points="5 3 19 12 5 21 5 3" />
-            </svg>
-            Başla
-          </button>
-          <button
-            className="launch-link-btn launch-btn-secondary"
-            onClick={() => {
-              window.location.href = "/ev-odevi";
-            }}
-            title="Bu cihazda daha önce giriş yaptıysan oturumuna devam et"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 12a9 9 0 1 0 3-6.7" />
-              <polyline points="3 4 3 10 9 10" />
-            </svg>
-            Kaldığın yerden devam et
-          </button>
+          {hasSession ? (
+            <>
+              <button
+                className="launch-start-btn launch-btn-hero"
+                onClick={() => {
+                  window.location.href = "/ev-odevi";
+                }}
+                title="Bu cihazdaki açık oturumuna devam et"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7" />
+                  <polyline points="3 4 3 10 9 10" />
+                </svg>
+                Kaldığın yerden devam et
+              </button>
+              <button
+                className="launch-link-btn launch-btn-secondary"
+                onClick={() => {
+                  window.location.href = "/ev-odevi/baslat";
+                }}
+                title="Yeni bir çocuk ekle ya da farklı bir hesap"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Yeni çocuk / farklı hesap
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className="launch-start-btn launch-btn-hero"
+                onClick={() => {
+                  window.location.href = "/ev-odevi/baslat";
+                }}
+                title="Hemen öğrenmeye başla"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+                Başla
+              </button>
+              <button
+                className="launch-link-btn launch-btn-secondary"
+                onClick={() => {
+                  window.location.href = "/ev-odevi";
+                }}
+                title="Bu cihazda daha önce giriş yaptıysan oturumuna devam et"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7" />
+                  <polyline points="3 4 3 10 9 10" />
+                </svg>
+                Daha önce kullandım
+              </button>
+            </>
+          )}
         </div>
 
         <footer className="launch-footer">
